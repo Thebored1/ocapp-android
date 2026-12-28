@@ -112,3 +112,7 @@ scripts/      Task deployment and the Termux bridge
 The home screen shows *The Concert* (1623) by Gerrit van Honthorst, from the National Gallery of Art's open access collection. Type is set in Inter and JetBrains Mono. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ocapp is an independent project and is not affiliated with OpenCode, Supabase or Termux.
+
+## Licence
+
+[MIT](LICENSE). The bundled fonts keep their own licence; see the [third-party notices](THIRD_PARTY_NOTICES.md).
