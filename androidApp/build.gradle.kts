@@ -32,8 +32,8 @@ android {
         applicationId = "dev.ocapp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.6.0"
+        versionCode = 5
+        versionName = "0.7.0"
         buildConfigField("String", "SUPABASE_URL", "\"${localSetting("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localSetting("SUPABASE_ANON_KEY")}\"")
         buildConfigField("String", "RELAY_URL", "\"${localSetting("RELAY_URL")}\"")

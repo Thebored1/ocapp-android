@@ -63,6 +63,14 @@ You bring your own keys: models come from an [OpenCode Go](https://opencode.ai) 
 
 ## Get started
 
+### Install the APK
+
+Download the latest APK from [Releases](https://github.com/Thebored1/ocapp-android/releases/latest) and open it on a phone running Android 8.0 or newer. Then open **Settings** in the app and add your OpenCode Go key and a search key. That is all you need for chat and research.
+
+The released APK has no server behind it, so chats stay on your phone. For sync and scheduled tasks, build the app with your own Supabase project.
+
+### Build it yourself
+
 You need JDK 21 and the Android SDK (platform 36). Gradle comes with the wrapper.
 
 ```bash
@@ -72,9 +80,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew :androidApp:installRelease
 ```
 
-Then open **Settings** in the app and add your OpenCode Go key and a search key. That is all you need for chat and research.
-
-Use the release build for everyday use: Compose is much slower in debug builds. It is signed with your local debug key, so it is not suitable for publishing as is.
+Use the release build for everyday use: Compose is much slower in debug builds. Your build is signed with your own local key, so uninstall the released APK before installing it (this deletes the chats on the phone).
 
 **Optional extras**, all covered in the [setup guide](docs/SETUP.md):
 
