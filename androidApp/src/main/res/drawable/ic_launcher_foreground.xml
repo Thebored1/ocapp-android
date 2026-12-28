@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: the ocapp mark (solid half + nested half-rings), 108dp canvas, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#EE6018" android:pathData="M54.00,22.00 A32.00,32.00 0 0,0 54.00,86.00 Z"/>
+    <path android:fillColor="#EE6018" android:fillAlpha="0.48" android:pathData="M54.00,22.00 A32.00,32.00 0 0,1 54.00,86.00 Z"/>
+    <path android:fillColor="#EE6018" android:fillAlpha="0.48" android:pathData="M54.00,28.28 A25.72,25.72 0 0,1 54.00,79.72 Z"/>
+    <path android:fillColor="#EE6018" android:fillAlpha="0.48" android:pathData="M54.00,34.59 A19.41,19.41 0 0,1 54.00,73.41 Z"/>
+    <path android:fillColor="#EE6018" android:fillAlpha="0.48" android:pathData="M54.00,40.63 A13.37,13.37 0 0,1 54.00,67.37 Z"/>
+    <path android:fillColor="#EE6018" android:fillAlpha="0.48" android:pathData="M54.00,46.90 A7.10,7.10 0 0,1 54.00,61.10 Z"/>
+</vector>

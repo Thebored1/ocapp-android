@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon while an answer is being worked on. The status bar plays an animation-list;
+     where it doesn't, the first frame shows. Finished answers use the normal app icon. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/ic_running_0" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_1" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_2" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_3" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_4" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_5" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_6" android:duration="110" />
+    <item android:drawable="@drawable/ic_running_7" android:duration="110" />
+</animation-list>

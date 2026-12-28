@@ -1,0 +1,5 @@
+-- v1 → v2: sync bookkeeping.
+CREATE TABLE sync_state (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);

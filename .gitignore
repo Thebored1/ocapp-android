@@ -1,0 +1,27 @@
+# Gradle / build
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets
+.env
+.env.*
+*.keystore
+*.jks
+scripts/out/
+
+# Python
+__pycache__/
+
+# Editor lock files (Vim swap, LibreOffice etc.)
+*.swp
+.~lock.*
+supabase/functions/tasks/runner.mjs
+supabase/functions/tasks/wasm.ts

@@ -1,0 +1,2 @@
+-- v3 → v4: memory groups (the area an entry is filed in).
+ALTER TABLE memory ADD COLUMN grp TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,170 @@
+-- Local store. Mirrors the Supabase tables; `dirty` marks rows not yet pushed (sync, M3).
+
+CREATE TABLE chat (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  model_id TEXT,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  active_leaf_id TEXT,
+  forked_from_chat_id TEXT,
+  forked_from_message_id TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  dirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE message (
+  id TEXT NOT NULL PRIMARY KEY,
+  chat_id TEXT NOT NULL,
+  parent_id TEXT,
+  role TEXT NOT NULL,
+  parts TEXT NOT NULL,
+  model_id TEXT,
+  usage TEXT,
+  status TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  dirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX message_chat ON message(chat_id, created_at);
+
+-- Sync bookkeeping: pull cursors and the signed-in user (added in schema v2).
+CREATE TABLE sync_state (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Memory across chats: the profile (id 'profile') and topics. Added in schema v3.
+CREATE TABLE memory (
+  id TEXT NOT NULL PRIMARY KEY,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  dirty INTEGER NOT NULL DEFAULT 1,
+  grp TEXT NOT NULL DEFAULT ''
+);
+
+upsertChat:
+INSERT OR REPLACE INTO chat(id, title, model_id, pinned, active_leaf_id, forked_from_chat_id, forked_from_message_id,
+  created_at, updated_at, deleted_at, dirty)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);
+
+chats:
+SELECT * FROM chat WHERE deleted_at IS NULL ORDER BY pinned DESC, updated_at DESC;
+
+chatById:
+SELECT * FROM chat WHERE id = ?;
+
+upsertMessage:
+INSERT OR REPLACE INTO message(id, chat_id, parent_id, role, parts, model_id, usage, status,
+  created_at, updated_at, deleted_at, dirty)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);
+
+messagesForChat:
+SELECT * FROM message WHERE chat_id = ? ORDER BY created_at, id;
+
+usageSince:
+SELECT model_id, usage, created_at FROM message WHERE usage IS NOT NULL AND created_at >= ?;
+
+-- Search prefilter: chats with a live message whose stored parts contain the text.
+chatsWithText:
+SELECT DISTINCT chat_id FROM message WHERE deleted_at IS NULL AND parts LIKE ? ESCAPE '\';
+
+messageById:
+SELECT * FROM message WHERE id = ?;
+
+-- Runs that were streaming when the app died can't resume mid-stream.
+markStreamingInterrupted:
+UPDATE message SET status = 'interrupted', dirty = 1 WHERE status = 'streaming';
+
+-- ---- Sync ----
+
+dirtyChats:
+SELECT * FROM chat WHERE dirty = 1;
+
+dirtyMessages:
+SELECT * FROM message WHERE dirty = 1 AND status != 'streaming';
+
+markChatClean:
+UPDATE chat SET dirty = 0 WHERE id = ? AND updated_at = ?;
+
+markMessageClean:
+UPDATE message SET dirty = 0 WHERE id = ? AND updated_at = ?;
+
+isChatDirty:
+SELECT dirty, updated_at FROM chat WHERE id = ?;
+
+isMessageDirty:
+SELECT dirty, updated_at FROM message WHERE id = ?;
+
+upsertChatFromRemote:
+INSERT OR REPLACE INTO chat(id, title, model_id, pinned, active_leaf_id, forked_from_chat_id, forked_from_message_id,
+  created_at, updated_at, deleted_at, dirty)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
+
+upsertMessageFromRemote:
+INSERT OR REPLACE INTO message(id, chat_id, parent_id, role, parts, model_id, usage, status,
+  created_at, updated_at, deleted_at, dirty)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
+
+markAllChatsDirty:
+UPDATE chat SET dirty = 1;
+
+markAllMessagesDirty:
+UPDATE message SET dirty = 1;
+
+getState:
+SELECT value FROM sync_state WHERE key = ?;
+
+setState:
+INSERT OR REPLACE INTO sync_state(key, value) VALUES (?, ?);
+
+clearState:
+DELETE FROM sync_state;
+
+dirtyCount:
+SELECT (SELECT COUNT(*) FROM chat WHERE dirty = 1) + (SELECT COUNT(*) FROM message WHERE dirty = 1 AND status != 'streaming') + (SELECT COUNT(*) FROM memory WHERE dirty = 1);
+
+-- ---- Memory ----
+
+memories:
+SELECT * FROM memory WHERE deleted_at IS NULL AND kind != 'seen' AND kind != 'task' ORDER BY (kind = 'profile') DESC, updated_at DESC;
+
+deletedChats:
+SELECT * FROM chat WHERE coalesce(deleted_at, 0) > 0 ORDER BY deleted_at DESC;
+
+deletedMemories:
+SELECT * FROM memory WHERE coalesce(deleted_at, 0) > 0 AND kind IN ('topic', 'task', 'file') ORDER BY deleted_at DESC;
+
+tasks:
+SELECT * FROM memory WHERE deleted_at IS NULL AND kind = 'task' ORDER BY updated_at DESC;
+
+memoryById:
+SELECT * FROM memory WHERE id = ?;
+
+upsertMemory:
+INSERT OR REPLACE INTO memory(id, kind, title, summary, body, created_at, updated_at, deleted_at, dirty, grp)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?);
+
+upsertMemoryFromRemote:
+INSERT OR REPLACE INTO memory(id, kind, title, summary, body, created_at, updated_at, deleted_at, dirty, grp)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?);
+
+dirtyMemories:
+SELECT * FROM memory WHERE dirty = 1;
+
+markMemoryClean:
+UPDATE memory SET dirty = 0 WHERE id = ? AND updated_at = ?;
+
+isMemoryDirty:
+SELECT dirty, updated_at FROM memory WHERE id = ?;
+
+markAllMemoriesDirty:
+UPDATE memory SET dirty = 1;
